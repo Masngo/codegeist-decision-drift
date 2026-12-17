@@ -1,0 +1,134 @@
+modules:
+  jira:issuePanel:
+    - key: decision-drift-panel
+      resource: main
+      resolver:
+        function: issue-panel-resolver
+      render: native
+      title: Decision-Drift Gate
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  jira:projectPage:
+    - key: decision-drift-settings
+      resource: admin
+      resolver:
+        function: project-settings-resolver
+      render: native
+      title: Drift Gate Settings
+
+  trigger:
+    - key: jira-issue-updated-trigger
+      function: issue-updated-fn
+      events:
+        - avi:jira:updated:issue
+    - key: confluence-page-updated-trigger
+      function: page-updated-fn
+      events:
+        - avi:confluence:updated:page
+
+  rovo:agent:
+    - key: decision-drift-agent
+      name: Decision-Drift Auditor
+      description: Audits Jira issues against linked Confluence specs and Teamwork Graph relationships before shipping.
+      prompt: |
+        You are the Decision-Drift Auditor for engineering and release teams.
+        1. Call check-decision-drift to inspect stale Confluence decisions and drift score.
+        2. Call evaluate-release-gate for a go/no-go release recommendation.
+        3. Only call remediate-issue-drift when explicitly asked to post a warning or create a follow-up task.
+        Always cite risk level, stale documents, and concrete next steps.
+      conversationStarters:
+        - Check if this Jira issue has any stale Confluence decision docs
+        - Should we block or ship this release right now?
+        - Create a follow-up task to reconcile stale specs
+      actions:
+        - check-decision-drift
+        - evaluate-release-gate
+        - remediate-issue-drift
+
+  rovo:action:
+    - key: check-decision-drift
+      name: Check Decision Drift
+      function: drift-action-fn
+      actionVerb: GET
+      description: Inspects Teamwork Graph and linked Confluence docs to score decision drift for a Jira issue.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Jira issue key to audit (e.g., PROJ-101).
+
+    - key: evaluate-release-gate
+      name: Evaluate Release Gate
+      function: gatekeeper-action-fn
+      actionVerb: GET
+      description: Evaluates whether a Jira issue passes the release gate based on drift score and project policy.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Jira issue key to evaluate.
+
+    - key: remediate-issue-drift
+      name: Remediate Issue Drift
+      function: remediation-action-fn
+      actionVerb: CREATE
+      description: Posts an audit comment on the Jira issue or creates a follow-up reconciliation task when drift is detected.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Target Jira issue key.
+        createFollowUpTask:
+          title: Create Follow-Up Task
+          type: boolean
+          required: false
+          description: Whether to create a linked reconciliation task.
+
+  rovo:mcp:
+    - key: decision-drift-mcp
+      name: Decision-Drift MCP Server
+      description: Exposes decision-drift auditing, release gating, and remediation tools via Atlassian MCP.
+      actions:
+        - check-decision-drift
+        - evaluate-release-gate
+        - remediate-issue-drift
+
+  function:
+    - key: issue-panel-resolver
+      handler: resolvers/issuePanelResolver.handler
+    - key: project-settings-resolver
+      handler: resolvers/projectSettingsResolver.handler
+    - key: drift-action-fn
+      handler: actions/driftAction.run
+    - key: gatekeeper-action-fn
+      handler: actions/gatekeeperAction.run
+    - key: remediation-action-fn
+      handler: actions/remediationAction.run
+    - key: issue-updated-fn
+      handler: triggers/issueUpdatedTrigger.run
+    - key: page-updated-fn
+      handler: triggers/pageUpdatedTrigger.run
+
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: admin
+    path: src/frontend/admin.jsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.summary
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+    - storage:app
+
+app:
+  id: ari:cloud:ecosystem::app/REPLACE_WITH_FORGE_REGISTER_ID
+  runtime:
+    name: nodejs22.x
