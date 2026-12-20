@@ -1,8 +1,9 @@
-import Resolver from '@forge/resolver';
+import * as ForgeResolver from '@forge/resolver';
 import { auditIssueDrift } from '../services/teamworkGraph.js';
 import { addDriftComment, createReconciliationTask } from '../services/jiraService.js';
 import { assertValidIssueKey } from '../utils/validators.js';
 
+const Resolver = ForgeResolver.default?.default || ForgeResolver.default || ForgeResolver;
 const resolver = new Resolver();
 
 resolver.define('getDriftReport', async (req) => {

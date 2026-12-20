@@ -1,6 +1,7 @@
-import Resolver from '@forge/resolver';
+import * as ForgeResolver from '@forge/resolver';
 import { getProjectPolicy, saveProjectPolicy } from '../services/cacheService.js';
 
+const Resolver = ForgeResolver.default?.default || ForgeResolver.default || ForgeResolver;
 const resolver = new Resolver();
 
 resolver.define('getPolicy', async (req) => {

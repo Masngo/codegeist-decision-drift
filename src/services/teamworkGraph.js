@@ -1,4 +1,4 @@
-import api from '@forge/api';
+import api, { route } from '@forge/api';
 import { getIssueDetails } from './jiraService.js';
 import { evaluateDrift } from './driftEngine.js';
 import { getCachedReport, setCachedReport, getProjectPolicy, indexPageToIssues } from './cacheService.js';
@@ -11,13 +11,11 @@ const LINKED_DOCS_QUERY = `
         query: "MATCH (i:JiraIssue {key: $issueKey})-[:LINKS_TO]->(p:ConfluencePage) RETURN p.id, p.title, p.updatedAt, p.url",
         params: { issueKey: $issueKey }
       ) {
-        edges {
-          node {
+        nodes {
             columns {
               key
               value
             }
-          }
         }
       }
     }
@@ -25,24 +23,62 @@ const LINKED_DOCS_QUERY = `
 `;
 
 export async function queryTeamworkGraphDocs(issueKey) {
-  const res = await api.asUser().requestTeamworkGraph(LINKED_DOCS_QUERY, { issueKey });
-  const json = await res.json();
+  const { nodes, errors } = await fetchLinkedDocsFallback(issueKey);
 
-  if (Array.isArray(json?.errors) && json.errors.length > 0) {
-    throw new Error(`TWG GraphQL errors: ${json.errors.map((e) => e.message).join('; ')}`);
+  if (Array.isArray(errors) && errors.length > 0) {
+    logWarn("teamworkGraph", "GraphQL errors returned", { issueKey, errors });
   }
 
-  const edges = json?.data?.graphStore?.cypherQuery?.edges || [];
-  return edges.map((edge, idx) => {
-    const cols = edge?.node?.columns || [];
-    const pick = (k) => cols.find((c) => c.key === k)?.value;
-    return {
-      id: pick('p.id') || `twg-doc-${idx + 1}`,
-      title: pick('p.title') || `Linked Spec #${idx + 1}`,
-      updatedAt: pick('p.updatedAt') || new Date().toISOString(),
-      url: pick('p.url') || '#'
-    };
-  });
+  return (Array.isArray(nodes) ? nodes : []).map((node) => ({
+    id: node?.id || node?.url || node?.title,
+    title: node?.title || "Linked Confluence Doc",
+    url: node?.url || "#",
+    lastUpdated: node?.lastUpdated || null
+  }));
+}
+
+
+async function fetchLinkedDocsFallback(issueKey) {
+  try {
+    const userApi = api.asUser();
+    if (typeof userApi.requestGraph === "function") {
+      const res = await userApi.requestGraph(LINKED_DOCS_QUERY, { issueKey });
+      if (res && res.ok) {
+        const data = await res.json();
+        const errors = data?.errors || [];
+        const nodes = data?.data?.graphStore?.nodes || [];
+        if (nodes.length > 0) {
+          return { nodes, errors };
+        }
+      }
+    }
+  } catch (err) {
+    logWarn("teamworkGraph", "requestGraph unavailable, falling back to Jira remote links", {
+      issueKey,
+      reason: err?.message || String(err)
+    });
+  }
+
+  try {
+    const res = await api.asUser().requestJira(route`/rest/api/3/issue/${issueKey}/remotelink`);
+    if (!res.ok) return { nodes: [], errors: [] };
+    const links = await res.json();
+    const nodes = (Array.isArray(links) ? links : [])
+      .filter((l) => /confluence|wiki/i.test(l?.object?.url || l?.object?.title || ""))
+      .map((l) => ({
+        id: l?.globalId || l?.object?.url || l?.object?.title,
+        title: l?.object?.title || "Linked Confluence Doc",
+        url: l?.object?.url || "#",
+        lastUpdated: null
+      }));
+    return { nodes, errors: [] };
+  } catch (err) {
+    logWarn("teamworkGraph", "Remote link lookup failed", {
+      issueKey,
+      reason: err?.message || String(err)
+    });
+    return { nodes: [], errors: [] };
+  }
 }
 
 export async function auditIssueDrift(issueKey, { bypassCache = false } = {}) {

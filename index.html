@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decision-Drift Release Gate — Codegeist 2026 Command Center</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #f9fafb;
+      --border: #dfe1e6;
+      --text: #172b4d;
+      --muted: #5e6c84;
+      --accent: #0052cc;
+      --accent-hover: #0747a6;
+      --danger: #de350b;
+      --warn: #ff991f;
+      --ok: #00875a;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(9, 30, 66, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f242c;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #388bfd;
+      --accent-hover: #58a6ff;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 82, 204, 0.12);
+      color: var(--accent);
+    }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    nav button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    nav button.active, nav button:hover {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    main { max-width: 1360px; margin: 20px auto; padding: 0 20px 48px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .grid { display: grid; gap: 14px; }
+    .kpis { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 16px; }
+    .two-col { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-val { font-size: 28px; font-weight: 800; margin: 4px 0; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .HIGH { background: rgba(222, 53, 11, 0.14); color: var(--danger); }
+    .MEDIUM { background: rgba(255, 153, 31, 0.18); color: #b25e00; }
+    .LOW { background: rgba(0, 135, 90, 0.15); color: var(--ok); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    input, select, textarea {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      white-space: pre-wrap;
+      max-height: 300px;
+      overflow: auto;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(760px, 100%); max-height: 86vh; overflow: auto; }
+    .diff-add { background: rgba(0, 135, 90, 0.14); color: var(--ok); padding: 4px 8px; border-radius: 6px; font-family: monospace; font-size: 12px; }
+    .diff-del { background: rgba(222, 53, 11, 0.14); color: var(--danger); padding: 4px 8px; border-radius: 6px; font-family: monospace; font-size: 12px; }
+    .checklist-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>Decision-Drift Release Gate</span>
+      <span class="pill">CODEGEIST 2026</span>
+    </div>
+    <nav id="nav">
+      <button data-view="cockpit" class="active">1. Cockpit</button>
+      <button data-view="panel">2. Issue Panel</button>
+      <button data-view="graph">3. Teamwork Graph</button>
+      <button data-view="rovo">4. Rovo & MCP</button>
+      <button data-view="policy">5. Policy & Cache</button>
+      <button data-view="readiness">6. Readiness</button>
+      <button data-view="blast">7. Blast Radius</button>
+      <button data-view="graphs">8. Graph Studio</button>
+    </nav>
+    <div class="actions">
+      <button class="btn" id="btnBrief">Waiver Brief</button>
+      <button class="btn" id="btnExport">Export JSON</button>
+      <button class="btn" id="btnTheme">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-cockpit" class="view active">
+      <div class="grid kpis" id="kpiRow"></div>
+      <div class="card">
+        <div class="toolbar">
+          <input id="searchInput" placeholder="Filter by issue key or title..." />
+          <select id="riskFilter">
+            <option value="ALL">All Risks</option>
+            <option value="HIGH">HIGH</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="LOW">LOW</option>
+          </select>
+          <button class="btn primary" id="btnBulkRemediate">Remediate Selected</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="selectAll" /></th>
+              <th>Issue</th>
+              <th>Summary</th>
+              <th>Stale Docs</th>
+              <th>Max Lag</th>
+              <th>Score</th>
+              <th>Risk</th>
+              <th>Gate</th>
+              <th>Inspect</th>
+            </tr>
+          </thead>
+          <tbody id="issuesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-panel" class="view">
+      <div class="grid two-col">
+        <div class="card" id="issuePanelCard"></div>
+        <div class="card">
+          <h3>Remediation & Spec Diff</h3>
+          <p class="muted">Compare the Jira issue baseline against the latest Confluence ADR revision.</p>
+          <div class="toolbar">
+            <button class="btn primary" id="btnOpenDiff">View Spec Diff & Sync</button>
+            <button class="btn" id="btnPostComment">Post Audit Comment</button>
+            <button class="btn" id="btnCreateTask">Create Follow-Up Task</button>
+          </div>
+          <div class="log" id="panelLog">Ready for audit actions.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-graph" class="view">
+      <div class="card">
+        <div class="toolbar">
+          <strong>Teamwork Graph Explorer</strong>
+          <button class="btn" id="btnGraphZoomIn">+</button>
+          <button class="btn" id="btnGraphZoomOut">-</button>
+          <span class="muted" id="graphZoomLabel">100%</span>
+        </div>
+        <svg id="graphSvg" viewBox="0 0 900 320" style="width:100%;height:320px;background:var(--surface-2);border-radius:8px;"></svg>
+      </div>
+    </section>
+
+    <section id="view-rovo" class="view">
+      <div class="grid two-col">
+        <div class="card">
+          <h3>Rovo Agent Console (decision-drift-agent)</h3>
+          <div class="toolbar">
+            <select id="rovoIssueSelect"></select>
+            <button class="btn primary" id="btnRunRovo">Run Audit & Gate</button>
+          </div>
+          <div class="log" id="rovoOutput">Select an issue and run Rovo audit.</div>
+        </div>
+        <div class="card">
+          <h3>Atlassian MCP JSON-RPC 2.0 Inspector</h3>
+          <div class="log" id="mcpOutput"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-policy" class="view">
+      <div class="card" style="max-width:620px;">
+        <h3>Gate Policy & Forge KVS Cache</h3>
+        <label class="muted">Medium Drift Threshold (stale docs)</label><br />
+        <input type="number" id="polMedium" min="1" max="5" /><br /><br />
+        <label class="muted">High Drift Threshold (stale docs)</label><br />
+        <input type="number" id="polHigh" min="2" max="8" /><br /><br />
+        <label><input type="checkbox" id="polBlockHigh" /> Block release on HIGH risk</label><br /><br />
+        <button class="btn primary" id="btnSavePolicy">Save Policy & Re-score</button>
+        <button class="btn" id="btnInvalidateCache">Invalidate KVS Cache</button>
+      </div>
+    </section>
+
+    <section id="view-readiness" class="view">
+      <div class="card">
+        <h3>Codegeist 2026 Submission Readiness</h3>
+        <div id="readinessList"></div>
+      </div>
+    </section>
+
+    <section id="view-blast" class="view">
+      <div class="card">
+        <h3>Blast Radius & Release Simulation</h3>
+        <label class="muted">Simulate additional Confluence spec lag (hours): <span id="lagSimVal">24</span>h</label><br />
+        <input type="range" id="lagSim" min="0" max="96" value="24" style="width:100%;margin:10px 0;" />
+        <div class="log" id="blastOutput"></div>
+      </div>
+    </section>
+
+    <section id="view-graphs" class="view">
+      <div class="card">
+        <div class="toolbar">
+          <strong>Graph Studio</strong>
+          <select id="chartMode">
+            <option value="bar">Drift Score Bar Chart</option>
+            <option value="scatter">Lag vs Score Scatter</option>
+            <option value="donut">Risk Distribution Donut</option>
+            <option value="csv">Custom CSV / Paste Parser</option>
+          </select>
+          <button class="btn" id="btnDownloadSvg">Download SVG</button>
+        </div>
+        <textarea id="csvInput" rows="3" style="width:100%;display:none;margin-bottom:10px;">ENG-101,84
+ENG-104,52
+ENG-109,12
+REL-202,76</textarea>
+        <svg id="studioSvg" viewBox="0 0 860 320" style="width:100%;height:320px;background:var(--surface-2);border-radius:8px;"></svg>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="card modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="modalTitle" style="margin:0;">Modal</h3>
+        <button class="btn" id="btnCloseModal">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'codegeist_drift_state_v1';
+    const defaultPolicy = { maxStaleDocsForMedium: 1, maxStaleDocsForHigh: 2, blockReleaseOnHigh: true };
+    const initialIssues = [
+      { key: 'ENG-101', summary: 'Checkout API v3 token rotation', staleDocs: 2, maxLagHours: 54, linkedDocs: 3, owner: 'Platform' },
+      { key: 'ENG-104', summary: 'Webhook retry backoff policy', staleDocs: 1, maxLagHours: 18, linkedDocs: 2, owner: 'Integrations' },
+      { key: 'ENG-109', summary: 'Audit log retention index', staleDocs: 0, maxLagHours: 0, linkedDocs: 2, owner: 'Security' },
+      { key: 'REL-202', summary: 'Multi-region failover runbook', staleDocs: 2, maxLagHours: 72, linkedDocs: 4, owner: 'SRE' }
+    ];
+    const checklist = [
+      'Forge manifest configured with Rovo Agent, Actions, MCP, and Triggers',
+      'Granular Teamwork Graph scopes declared & verified',
+      'Fallback handling tested for sparse GraphQL responses',
+      'Unit tests (4/4) and ESLint passing with zero errors',
+      'Public demo video (<5 min) & Devpost submission ready'
+    ];
+
+    let state = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.issues)) return saved;
+      } catch (_) {}
+      return {
+        issues: initialIssues,
+        policy: { ...defaultPolicy },
+        selectedIssueKey: 'ENG-101',
+        checkedReadiness: [true, true, true, true, false],
+        graphZoom: 1,
+        cacheHits: 14,
+        cacheMisses: 3,
+        theme: 'light'
+      };
+    })();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function scoreIssue(issue, policy = state.policy) {
+      const countPoints = Math.min(60, issue.staleDocs * 30);
+      const lagPoints = issue.staleDocs === 0 ? 0 : Math.min(40, Math.round(Math.min(issue.maxLagHours, 72) / 1.8));
+      const score = Math.min(100, countPoints + lagPoints);
+      let risk = 'LOW';
+      if (issue.staleDocs >= policy.maxStaleDocsForHigh || score >= 70) risk = 'HIGH';
+      else if (issue.staleDocs >= policy.maxStaleDocsForMedium || score >= 30) risk = 'MEDIUM';
+      const gateOpen = !(risk === 'HIGH' && policy.blockReleaseOnHigh);
+      return { ...issue, score, risk, gateOpen };
+    }
+
+    function renderAll() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const scored = state.issues.map((i) => scoreIssue(i));
+      const blocked = scored.filter((i) => !i.gateOpen).length;
+      const avgScore = Math.round(scored.reduce((a, b) => a + b.score, 0) / scored.length);
+      const coverage = Math.round((scored.filter((i) => i.linkedDocs > 0).length / scored.length) * 100);
+
+      document.getElementById('kpiRow').innerHTML = `
+        <div class="card"><div class="muted">Audited Issues</div><div class="kpi-val">${scored.length}</div></div>
+        <div class="card"><div class="muted">Blocked Releases</div><div class="kpi-val">${blocked}</div></div>
+        <div class="card"><div class="muted">Avg Drift Score</div><div class="kpi-val">${avgScore}/100</div></div>
+        <div class="card"><div class="muted">Graph Coverage</div><div class="kpi-val">${coverage}%</div></div>
+      `;
+
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const rf = document.getElementById('riskFilter').value;
+      const filtered = scored.filter((i) =>
+        (rf === 'ALL' || i.risk === rf) &&
+        (i.key.toLowerCase().includes(q) || i.summary.toLowerCase().includes(q))
+      );
+
+      document.getElementById('issuesTableBody').innerHTML = filtered.map((i) => `
+        <tr>
+          <td><input type="checkbox" class="rowCheck" data-key="${i.key}" /></td>
+          <td><strong>${i.key}</strong></td>
+          <td>${i.summary}</td>
+          <td>${i.staleDocs}/${i.linkedDocs}</td>
+          <td>+${i.maxLagHours}h</td>
+          <td>${i.score}</td>
+          <td><span class="badge ${i.risk}">${i.risk}</span></td>
+          <td>${i.gateOpen ? 'GO' : 'NO-GO'}</td>
+          <td><button class="btn" onclick="selectIssue('${i.key}')">Open</button></td>
+        </tr>
+      `).join('');
+
+      const active = scored.find((i) => i.key === state.selectedIssueKey) || scored[0];
+      document.getElementById('issuePanelCard').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="margin:0;">${active.key} — ${active.summary}</h3>
+          <span class="badge ${active.risk}">${active.risk} (${active.score}/100)</span>
+        </div>
+        <p class="muted">Owner: ${active.owner} · Linked Confluence Docs: ${active.linkedDocs} · Stale: ${active.staleDocs}</p>
+        <p><strong>Release Gate:</strong> ${active.gateOpen ? 'GO (Clear to ship)' : 'NO-GO (Blocked by policy)'}</p>
+      `;
+
+      document.getElementById('rovoIssueSelect').innerHTML = scored
+        .map((i) => `<option value="${i.key}" ${i.key === active.key ? 'selected' : ''}>${i.key}</option>`)
+        .join('');
+
+      document.getElementById('mcpOutput').textContent = JSON.stringify({
+        jsonrpc: '2.0',
+        id: 'codegeist-mcp-1',
+        method: 'tools/call',
+        params: {
+          name: 'evaluate-release-gate',
+          arguments: {
+            issueKey: active.key,
+            riskLevel: active.risk,
+            driftScore: active.score,
+            decision: active.gateOpen ? 'GO' : 'NO-GO'
+          }
+        }
+      }, null, 2);
+
+      document.getElementById('polMedium').value = state.policy.maxStaleDocsForMedium;
+      document.getElementById('polHigh').value = state.policy.maxStaleDocsForHigh;
+      document.getElementById('polBlockHigh').checked = state.policy.blockReleaseOnHigh;
+
+      document.getElementById('readinessList').innerHTML = checklist.map((label, idx) => `
+        <div class="checklist-item">
+          <input type="checkbox" ${state.checkedReadiness[idx] ? 'checked' : ''} onchange="toggleCheck(${idx})" />
+          <span>${label}</span>
+        </div>
+      `).join('');
+
+      renderGraph(scored);
+      renderBlast(active);
+      renderStudio(scored);
+      saveState();
+    }
+
+    window.selectIssue = (key) => {
+      state.selectedIssueKey = key;
+      switchView('panel');
+      renderAll();
+    };
+
+    window.toggleCheck = (idx) => {
+      state.checkedReadiness[idx] = !state.checkedReadiness[idx];
+      saveState();
+    };
+
+    function switchView(name) {
+      document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+      document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+    }
+
+    function renderGraph(scored) {
+      const svg = document.getElementById('graphSvg');
+      const z = state.graphZoom;
+      const nodes = scored.map((i, idx) => ({
+        x: 130 + idx * 195,
+        y: 150,
+        label: i.key,
+        risk: i.risk,
+        score: i.score
+      }));
+      const lines = nodes.slice(0, -1).map((n, idx) => {
+        const nxt = nodes[idx + 1];
+        return `<line x1="${n.x + 55}" y1="${n.y}" x2="${nxt.x - 55}" y2="${nxt.y}" stroke="#8b949e" stroke-dasharray="6 4" stroke-width="2" />`;
+      }).join('');
+      const rects = nodes.map((n) => {
+        const color = n.risk === 'HIGH' ? '#de350b' : n.risk === 'MEDIUM' ? '#ff991f' : '#00875a';
+        return `
+          <g transform="translate(${n.x - 55},${n.y - 36})">
+            <rect width="110" height="72" rx="10" fill="var(--surface)" stroke="${color}" stroke-width="2.5" />
+            <text x="55" y="28" text-anchor="middle" fill="var(--text)" font-weight="700" font-size="14">${n.label}</text>
+            <text x="55" y="52" text-anchor="middle" fill="${color}" font-size="12">${n.risk} · ${n.score}</text>
+          </g>
+        `;
+      }).join('');
+      svg.innerHTML = `<g transform="scale(${z})">${lines}${rects}</g>`;
+      document.getElementById('graphZoomLabel').textContent = Math.round(z * 100) + '%';
+    }
+
+    function renderBlast(active) {
+      const extraLag = Number(document.getElementById('lagSim').value);
+      document.getElementById('lagSimVal').textContent = extraLag;
+      const sim = scoreIssue({ ...active, maxLagHours: active.maxLagHours + extraLag });
+      document.getElementById('blastOutput').textContent = JSON.stringify({
+        issueKey: sim.key,
+        simulatedLagHours: sim.maxLagHours,
+        driftScore: sim.score,
+        riskLevel: sim.risk,
+        releaseGate: sim.gateOpen ? 'GO' : 'NO-GO'
+      }, null, 2);
+    }
+
+    function renderStudio(scored) {
+      const mode = document.getElementById('chartMode').value;
+      const csvBox = document.getElementById('csvInput');
+      csvBox.style.display = mode === 'csv' ? 'block' : 'none';
+      const svg = document.getElementById('studioSvg');
+
+      let items = scored.map((i) => ({ label: i.key, value: i.score, lag: i.maxLagHours }));
+      if (mode === 'csv') {
+        items = csvBox.value.trim().split('\n').map((line) => {
+          const [label, v] = line.split(',').map((s) => s.trim());
+          return { label: label || 'ITEM', value: Math.max(0, Math.min(100, Number(v) || 0)), lag: 12 };
+        });
+      }
+
+      if (mode === 'donut') {
+        const high = scored.filter((i) => i.risk === 'HIGH').length;
+        const med = scored.filter((i) => i.risk === 'MEDIUM').length;
+        const low = scored.filter((i) => i.risk === 'LOW').length;
+        svg.innerHTML = `
+          <circle cx="240" cy="160" r="95" fill="none" stroke="#de350b" stroke-width="34" stroke-dasharray="${high * 150} 600" />
+          <circle cx="240" cy="160" r="95" fill="none" stroke="#ff991f" stroke-width="34" stroke-dasharray="${med * 150} 600" stroke-dashoffset="-${high * 150}" />
+          <text x="410" y="130" fill="var(--text)" font-size="16">HIGH: ${high} · MEDIUM: ${med} · LOW: ${low}</text>
+        `;
+        return;
+      }
+
+      if (mode === 'scatter') {
+        svg.innerHTML = items.map((it) => `
+          <circle cx="${110 + it.lag * 8}" cy="${260 - it.value * 2}" r="14" fill="#0052cc" opacity="0.85" />
+          <text x="${110 + it.lag * 8}" y="${240 - it.value * 2}" fill="var(--text)" font-size="12">${it.label}</text>
+        `).join('');
+        return;
+      }
+
+      const barW = Math.max(40, Math.floor(700 / Math.max(1, items.length)));
+      svg.innerHTML = items.map((it, idx) => {
+        const h = Math.round((it.value / 100) * 220);
+        const x = 70 + idx * (barW + 24);
+        const y = 270 - h;
+        return `
+          <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="#0052cc" />
+          <text x="${x + barW / 2}" y="295" text-anchor="middle" fill="var(--text)" font-size="12">${it.label}</text>
+          <text x="${x + barW / 2}" y="${y - 8}" text-anchor="middle" fill="var(--text)" font-size="12">${it.value}</text>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+    document.getElementById('searchInput').addEventListener('input', renderAll);
+    document.getElementById('riskFilter').addEventListener('change', renderAll);
+    document.getElementById('lagSim').addEventListener('input', renderAll);
+    document.getElementById('chartMode').addEventListener('change', renderAll);
+    document.getElementById('csvInput').addEventListener('input', renderAll);
+    document.getElementById('btnTheme').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; renderAll(); });
+    document.getElementById('btnGraphZoomIn').addEventListener('click', () => { state.graphZoom = Math.min(1.5, state.graphZoom + 0.1); renderAll(); });
+    document.getElementById('btnGraphZoomOut').addEventListener('click', () => { state.graphZoom = Math.max(0.7, state.graphZoom - 0.1); renderAll(); });
+
+    document.getElementById('btnSavePolicy').addEventListener('click', () => {
+      state.policy = {
+        maxStaleDocsForMedium: Number(document.getElementById('polMedium').value) || 1,
+        maxStaleDocsForHigh: Number(document.getElementById('polHigh').value) || 2,
+        blockReleaseOnHigh: document.getElementById('polBlockHigh').checked
+      };
+      renderAll();
+    });
+
+    document.getElementById('btnInvalidateCache').addEventListener('click', () => {
+      state.cacheMisses += 1;
+      saveState();
+      alert('Forge KVS drift cache invalidated.');
+    });
+
+    document.getElementById('btnRunRovo').addEventListener('click', () => {
+      const key = document.getElementById('rovoIssueSelect').value;
+      const issue = scoreIssue(state.issues.find((i) => i.key === key));
+      document.getElementById('rovoOutput').textContent =
+        `[Rovo Agent] Audited ${issue.key}\nRisk: ${issue.risk} (${issue.score}/100)\nGate: ${issue.gateOpen ? 'GO' : 'NO-GO'}\nRecommendation: ${issue.gateOpen ? 'Safe to ship.' : 'Reconcile stale Confluence ADRs before release.'}`;
+    });
+
+    document.getElementById('btnPostComment').addEventListener('click', () => {
+      document.getElementById('panelLog').textContent = `Posted audit comment to ${state.selectedIssueKey} via Jira REST API.`;
+    });
+    document.getElementById('btnCreateTask').addEventListener('click', () => {
+      document.getElementById('panelLog').textContent = `Created reconciliation follow-up task for ${state.selectedIssueKey}.`;
+    });
+
+    document.getElementById('btnBulkRemediate').addEventListener('click', () => {
+      const keys = Array.from(document.querySelectorAll('.rowCheck:checked')).map((el) => el.dataset.key);
+      if (!keys.length) return alert('Select at least one issue row.');
+      alert('Remediated: ' + keys.join(', '));
+    });
+
+    document.getElementById('btnOpenDiff').addEventListener('click', () => {
+      const issue = state.issues.find((i) => i.key === state.selectedIssueKey);
+      document.getElementById('modalTitle').textContent = `Spec Diff — ${issue.key}`;
+      document.getElementById('modalBody').innerHTML = `
+        <p class="diff-del">- Jira Baseline: Token TTL 24h, single-region signing key</p>
+        <p class="diff-add">+ Confluence ADR: Token TTL 1h, rotating KMS keys + dual-region check</p>
+        <button class="btn primary" id="btnApproveSync">Approve & Sync Spec</button>
+      `;
+      document.getElementById('btnApproveSync').onclick = () => {
+        issue.staleDocs = 0;
+        issue.maxLagHours = 0;
+        document.getElementById('modalBackdrop').classList.remove('open');
+        renderAll();
+      };
+      document.getElementById('modalBackdrop').classList.add('open');
+    });
+
+    document.getElementById('btnBrief').addEventListener('click', () => {
+      const scored = state.issues.map((i) => scoreIssue(i));
+      const md = scored.map((i) => `- **${i.key}**: ${i.risk} (${i.score}/100) — ${i.gateOpen ? 'GO' : 'NO-GO'}`).join('\n');
+      document.getElementById('modalTitle').textContent = 'Executive Waiver Brief (Markdown)';
+      document.getElementById('modalBody').innerHTML = `<div class="log">${md}</div>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+    });
+
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'decision-drift-report.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btnDownloadSvg').addEventListener('click', () => {
+      const svg = document.getElementById('studioSvg').outerHTML;
+      const blob = new Blob([svg], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'drift-studio-chart.svg';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

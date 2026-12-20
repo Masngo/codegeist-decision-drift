@@ -12,7 +12,7 @@ modules:
     - key: decision-drift-settings
       resource: admin
       resolver:
-        function: project-settings-resolver
+        function: project-settings-fn
       render: native
       title: Drift Gate Settings
 
@@ -29,8 +29,7 @@ modules:
   rovo:agent:
     - key: decision-drift-agent
       name: Decision-Drift Auditor
-      description: Audits Jira issues against linked Confluence specs and Teamwork
-        Graph relationships before shipping.
+      description: Audits Jira issues against linked Confluence specs and Teamwork Graph relationships before shipping.
       prompt: |
         You are the Decision-Drift Auditor for engineering and release teams.
         1. Call check-decision-drift to inspect stale Confluence decisions and drift score.
@@ -46,13 +45,12 @@ modules:
         - evaluate-release-gate
         - remediate-issue-drift
 
-  rovo:action:
+  action:
     - key: check-decision-drift
       name: Check Decision Drift
       function: drift-action-fn
       actionVerb: GET
-      description: Inspects Teamwork Graph and linked Confluence docs to score
-        decision drift for a Jira issue.
+      description: Inspects Teamwork Graph and linked Confluence docs to score decision drift for a Jira issue.
       inputs:
         issueKey:
           title: Jira Issue Key
@@ -64,8 +62,7 @@ modules:
       name: Evaluate Release Gate
       function: gatekeeper-action-fn
       actionVerb: GET
-      description: Evaluates whether a Jira issue passes the release gate based on
-        drift score and project policy.
+      description: Evaluates whether a Jira issue passes the release gate based on drift score and project policy.
       inputs:
         issueKey:
           title: Jira Issue Key
@@ -77,8 +74,7 @@ modules:
       name: Remediate Issue Drift
       function: remediation-action-fn
       actionVerb: CREATE
-      description: Posts an audit comment on the Jira issue or creates a follow-up
-        reconciliation task when drift is detected.
+      description: Posts an audit comment on the Jira issue or creates a follow-up reconciliation task when drift is detected.
       inputs:
         issueKey:
           title: Jira Issue Key
@@ -93,10 +89,8 @@ modules:
 
   rovo:mcp:
     - key: decision-drift-mcp
-      name: Decision-Drift MCP Server
-      description: Exposes decision-drift auditing, release gating, and remediation
-        tools via Atlassian MCP.
-      actions:
+      name: Drift Gate MCP
+      tools:
         - check-decision-drift
         - evaluate-release-gate
         - remediate-issue-drift
@@ -104,7 +98,7 @@ modules:
   function:
     - key: issue-panel-resolver
       handler: resolvers/issuePanelResolver.handler
-    - key: project-settings-resolver
+    - key: project-settings-fn
       handler: resolvers/projectSettingsResolver.handler
     - key: drift-action-fn
       handler: actions/driftAction.run
@@ -128,6 +122,7 @@ permissions:
     - read:jira-work
     - write:jira-work
     - read:confluence-content.summary
+    - read:page:confluence
     - read:graph:issue:jira
     - read:graph:page:confluence
     - read:graph:user:atlassian
