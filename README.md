@@ -25,6 +25,3 @@ npm install
 forge deploy
 forge install --upgrade
 
-
-[![Distribution](https://img.shields.io/badge/Install-Public_Forge_Link-00875A?style=for-the-badge&logo=atlassian&logoColor=white)](PASTE_YOUR_PUBLIC_DISTRIBUTION_LINK_HERE)
-[![YouTube Demo](https://img.shields.io/badge/Demo_Video-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](PASTE_YOUR_YOUTUBE_DEMO_URL_HERE)
