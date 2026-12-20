@@ -1,5 +1,24 @@
+# Dependencies
 node_modules/
-.forge/
+
+# Environment & secrets
 .env
+.env.*
+!.env.example
+
+# Forge & build artifacts
+.forge/
+dist/
+build/
 coverage/
+
+# Logs & temp/backup files
 *.log
+*.bak
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
