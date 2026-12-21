@@ -37,12 +37,9 @@ Engineering teams often ship releases from Jira tickets that have quietly drifte
 - **Project Policy Controls (`Drift Gate Settings`):** Configure gate policies directly under Jira **Project Settings** using lightweight Forge app storage.
 - **AI & Graph Interfaces:** Wires **Teamwork Graph** GraphQL queries (`src/services/teamworkGraph.js`), **Rovo Agent** actions, and an **Atlassian MCP** server (`manifest.yml`).
 
-## Run Tests & Lint
-
-```bash
+Run Tests & Lint
 npm test
 npm run lint
-
 Deploy on Forge
 forge register
 npm install
@@ -66,11 +63,7 @@ License
 
 This project is licensed under the MIT License.
 
----
-
-### 2. Plain-Text YouTube Description (ready to paste)
-
-```text
+Plain-Text YouTube Description (ready to paste)
 Demo of Decision-Drift Release Gate, a serverless Atlassian Forge app built for Codegeist 2026 (Apps for Software Teams) that detects Jira-Confluence decision drift before releases ship.
 
 What you will see in this walkthrough:
@@ -89,8 +82,16 @@ Public Forge Install Link: https://developer.atlassian.com/console/install/e8a60
 Built with Atlassian Forge, Jira, Confluence, Teamwork Graph (GraphQL), Rovo Agent actions, Atlassian MCP, and Node.js. Runs on Atlassian compliant; MIT licensed.
 
 #Codegeist2026 #AtlassianForge #Jira #Confluence #Rovo #MCP
+
+Clickable links from the description:
+
+GitHub Repository: https://github.com/Masngo/codegeist-decision-drift
+Devpost Submission: https://codegeist2026.devpost.com/
+Public Forge Install Link: https://developer.atlassian.com/console/install/e8a60ecc-a0ee-4786-acf4-0b3655be4a69?signature=AYABeGTsc39tYREN8IVfPINRlUkAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBVqEIVraB%2BPAUzb0i5D3x0wAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNkEAfABQeSTQZqR3QIBEIA7Sg75AA6fNQDR0K8jpNDrGGwkFWc0EYEK%2Ft1vnLy1R7JIZprao9On0W7SVfbYoZRx8Sxj7GBayceC1icAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGPluEMs%2FN%2F8xsjnGQannc0AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMDN8kmII6iEHs%2F55AAgEQgDsGnS6Ie5g4dGIMmOo5WmG43ApAtP1GZOwWuNPfx3M34afXhYEzrI%2FXBSb3bL3yNeU4sKPSkGPth5u%2BVgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAWc86Remlh7yjcKMAaTZPbkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxjMbiofCbZkuwHMnQCARCAO3WoOF7cDDQlrYUJaHjXgaCwGio%2Fs82FuXGuYr8YZbhDFYvT1MPPhKFAqKxVGxhWeMAa6rJdn5ubfr1%2FAgAAAAAMAAAQAAAAAAAAAAAAAAAAAAlbpWPmmqQacmO8PJSDs7r%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLtKhrFjyJ5fP5cmlNJDhSp9TlZMj4%2Bc0mA6pollvdiBnX5FaY8Se9OrkqAuqZAfI45DRbmI0%2Bd%2BSk57WwYk88KdvQ%3D&product=confluence&product=jira
 Final Push & Submit Checklist
+
 Save README.md and run in Git Bash:
+
 git add README.md
 git commit -m "docs: add public Forge install link and finalize README"
 git push origin main
